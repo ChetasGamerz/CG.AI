@@ -1,0 +1,1508 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CG AI - Intelligence & Export Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Export Libraries: PptxGenJS (.pptx) & SheetJS (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#070b14',
+                        panel: '#0c1220',
+                        surface: '#11192c',
+                        borderSubtle: 'rgba(148, 163, 184, 0.14)',
+                        cyanAccent: '#22d3ee',
+                        indigoAccent: '#818cf8',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-soft': 'pulseSoft 2.8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '0.7', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.15)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Refined custom scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.45); }
+
+        /* Ambient subtle cyber grid */
+        .bg-grid {
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(129, 140, 248, 0.03) 1px, transparent 1px);
+            background-size: 44px 44px;
+        }
+
+        /* Glassmorphism helper */
+        .glass-panel {
+            background: rgba(12, 18, 32, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        /* Typing indicator animation */
+        .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.45); opacity: 0.35; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Markdown styling inside CG AI messages */
+        .ai-markdown p { margin-bottom: 0.6rem; }
+        .ai-markdown p:last-child { margin-bottom: 0; }
+        .ai-markdown h1, .ai-markdown h2, .ai-markdown h3 {
+            color: #f8fafc;
+            font-weight: 700;
+            margin: 0.85rem 0 0.45rem;
+            line-height: 1.3;
+        }
+        .ai-markdown h1 { font-size: 1.15rem; }
+        .ai-markdown h2 { font-size: 1.02rem; color: #67e8f9; }
+        .ai-markdown h3 { font-size: 0.94rem; color: #a5b4fc; }
+        .ai-markdown ul { list-style-type: disc; padding-left: 1.35rem; margin: 0.45rem 0 0.65rem; }
+        .ai-markdown ol { list-style-type: decimal; padding-left: 1.35rem; margin: 0.45rem 0 0.65rem; }
+        .ai-markdown li { margin-bottom: 0.25rem; }
+        .ai-markdown strong { color: #f8fafc; font-weight: 600; }
+        .ai-markdown em { color: #cbd5e1; font-style: italic; }
+        .ai-markdown code.inline-code {
+            background: rgba(34, 211, 238, 0.12);
+            color: #67e8f9;
+            padding: 0.12rem 0.4rem;
+            border-radius: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84em;
+            border: 1px solid rgba(34, 211, 238, 0.18);
+        }
+        .ai-markdown table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.75rem 0;
+            font-size: 0.82rem;
+            overflow: hidden;
+            border-radius: 0.65rem;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .ai-markdown th {
+            background: rgba(34, 211, 238, 0.12);
+            color: #67e8f9;
+            font-weight: 600;
+            text-align: left;
+            padding: 0.55rem 0.75rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .ai-markdown td {
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            color: #e2e8f0;
+        }
+        .ai-markdown tr:last-child td { border-bottom: none; }
+        .code-block-wrapper {
+            margin: 0.75rem 0;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: #040812;
+        }
+        .code-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.45rem 0.85rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .code-block-wrapper pre {
+            margin: 0;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: #a5f3fc;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased h-[100dvh] w-full overflow-hidden flex bg-grid relative selection:bg-cyan-500/30 selection:text-cyan-100">
+
+    <!-- Ambient Radial Glows -->
+    <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(34,211,238,0.10)_0%,_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(129,140,248,0.10)_0%,_transparent_55%)]"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- LEFT SIDEBAR: HISTORY FIRST -->
+    <aside id="historySidebar" class="fixed md:relative z-40 top-0 left-0 h-full w-72 lg:w-80 glass-panel border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 ease-in-out -translate-x-full md:translate-x-0">
+        <!-- Sidebar Top: Brand & New Chat -->
+        <div class="p-4 border-b border-slate-800/70 space-y-3 shrink-0">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+                        <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="16" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" fill="#67e8f9" letter-spacing="-0.5">CG</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-mono font-bold tracking-wider text-sm text-white block leading-none">CG AI</span>
+                        <span class="text-[10px] font-mono text-cyan-400/80">Export Studio</span>
+                    </div>
+                </div>
+                <button id="closeSidebarMobileBtn" type="button" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer" aria-label="Close history sidebar">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <button id="newChatBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 hover:from-cyan-500/30 hover:to-indigo-500/30 border border-cyan-400/30 hover:border-cyan-400/50 text-cyan-100 text-sm font-medium flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>New Chat</span>
+            </button>
+
+            <!-- History Search -->
+            <div class="relative">
+                <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    id="historySearchInput"
+                    type="text"
+                    placeholder="Search history..."
+                    class="w-full bg-slate-900/70 border border-slate-800 focus:border-cyan-500/40 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none transition-colors"
+                />
+            </div>
+        </div>
+
+        <!-- Sidebar Label -->
+        <div class="px-4 pt-3 pb-1.5 flex items-center justify-between shrink-0">
+            <span class="text-[11px] font-mono font-semibold uppercase tracking-widest text-slate-400">Chat History</span>
+            <span id="historyCount" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-slate-800/80 text-slate-400">0</span>
+        </div>
+
+        <!-- Scrollable History List -->
+        <div id="historyList" class="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
+            <!-- Dynamically populated session items -->
+        </div>
+
+        <!-- Sidebar Footer: Clear All History -->
+        <div class="p-3 border-t border-slate-800/70 shrink-0">
+            <button id="clearAllHistoryBtn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 border border-transparent hover:border-slate-700/80 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                </svg>
+                <span>Clear All History</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CHAT WORKSPACE -->
+    <div class="relative z-10 flex-1 flex flex-col h-full min-w-0">
+
+        <!-- TOP HEADER -->
+        <header class="h-16 px-4 sm:px-6 glass-panel border-b border-slate-800/80 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Sidebar Toggle Button -->
+                <button id="toggleSidebarBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-cyan-300 bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/30 transition-all cursor-pointer shrink-0" title="Toggle Chat History">
+                    <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                    </svg>
+                </button>
+
+                <!-- CG AI Emblem + Current Chat Title -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="hidden sm:flex w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/15 to-indigo-500/15 border border-cyan-400/25 items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="16" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" fill="#67e8f9" letter-spacing="-0.5">CG</text>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 id="currentChatTitle" class="text-sm sm:text-base font-semibold text-white truncate">New Conversation</h1>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-soft"></span>
+                                <span class="hidden sm:inline">Smart Engine</span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 font-mono truncate">CG AI • Intelligence & Export Studio</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Utility Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Audio Chime Toggle -->
+                <button id="soundToggleBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-cyan-300 bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/30 flex items-center gap-1.5 transition-all cursor-pointer" title="Toggle UI sound chimes">
+                    <svg id="soundOffIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                    <svg id="soundOnIcon" class="w-4 h-4 hidden text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span class="hidden lg:inline">Sound</span>
+                </button>
+
+                <!-- Copy Entire Chat -->
+                <button id="copyChatBtn" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-cyan-300 bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/30 flex items-center gap-1.5 transition-all cursor-pointer" title="Copy conversation">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span class="hidden md:inline">Copy</span>
+                </button>
+
+                <!-- Universal Export Button -->
+                <button id="openExportModalBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-indigo-400 hover:from-cyan-300 hover:to-indigo-300 flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-cyan-500/15" title="Export & Download Center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Export</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CHAT SCROLL AREA -->
+        <main id="chatScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scroll-smooth">
+            <div id="chatContent" class="max-w-4xl mx-auto space-y-6">
+                <!-- Welcome cards OR chat messages render here -->
+            </div>
+
+            <!-- Typing / Thinking Indicator -->
+            <div id="typingIndicator" class="hidden max-w-4xl mx-auto mt-5">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300 font-mono text-[10px] font-bold">
+                        CG
+                    </div>
+                    <div class="inline-flex items-center gap-3 px-4 py-3 rounded-2xl rounded-tl-sm bg-slate-900/85 border border-slate-700/60 text-slate-300 text-xs font-mono">
+                        <div class="flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 typing-dot"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 typing-dot"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 typing-dot"></span>
+                        </div>
+                        <span>CG AI is processing...</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- BOTTOM INPUT BAR -->
+        <footer class="px-4 sm:px-6 pb-4 pt-2 shrink-0">
+            <div class="max-w-4xl mx-auto">
+                <form id="chatForm" class="glass-panel rounded-2xl border border-slate-700/70 focus-within:border-cyan-400/60 focus-within:ring-2 focus-within:ring-cyan-500/15 transition-all p-2 shadow-2xl">
+                    <div class="flex items-end gap-2">
+                        <textarea
+                            id="userInput"
+                            rows="1"
+                            maxlength="4000"
+                            placeholder="Ask CG AI for math, code, slides, tables, writing, or general knowledge..."
+                            class="flex-1 bg-transparent text-slate-100 placeholder-slate-500 text-sm px-3 py-2.5 resize-none max-h-40 focus:outline-none leading-relaxed"
+                        ></textarea>
+                        <button
+                            id="sendBtn"
+                            type="submit"
+                            class="group p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-slate-950 font-semibold text-sm flex items-center gap-1.5 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed shrink-0 shadow-lg shadow-cyan-500/15 disabled:shadow-none"
+                            aria-label="Send message"
+                        >
+                            <span class="hidden sm:inline font-mono text-xs tracking-wide">SEND</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between px-3 pt-1.5 pb-0.5 text-[10px] font-mono text-slate-500">
+                        <span>Enter to send • Shift + Enter for new line</span>
+                        <span id="charCounter">0 / 4000</span>
+                    </div>
+                </form>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-500/40 text-cyan-200 text-xs font-mono shadow-xl opacity-0 pointer-events-none transition-all duration-200">
+        Ready
+    </div>
+
+    <!-- Confirm Clear History Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-panel border border-slate-700/80 p-5 shadow-2xl space-y-4">
+            <h3 class="text-base font-semibold text-white">Clear All Chat History?</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+                This will permanently delete all saved conversations from your browser. This action cannot be undone.
+            </p>
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button id="cancelClearBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer">
+                    Cancel
+                </button>
+                <button id="confirmClearBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 transition-colors cursor-pointer">
+                    Delete All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIVERSAL EXPORT & DOWNLOAD CENTER MODAL -->
+    <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-panel border border-slate-700/80 shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                        Universal Export & Download Center
+                    </h3>
+                    <p id="exportScopeLabel" class="text-xs text-slate-400 font-mono mt-0.5">Exporting: Entire Conversation</p>
+                </div>
+                <button id="closeExportModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer" aria-label="Close export modal">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Export Cards Grid -->
+            <div class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- PowerPoint (.pptx) -->
+                <button type="button" data-export="pptx" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-orange-500/10 border border-slate-800 hover:border-orange-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-orange-300">PowerPoint Presentation</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/25">.PPTX</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Generate a multi-slide dark cyan deck ready for PowerPoint or Google Slides.</p>
+                </button>
+
+                <!-- Word (.doc) -->
+                <button type="button" data-export="doc" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-blue-500/10 border border-slate-800 hover:border-blue-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-blue-300">Microsoft Word</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/25">.DOC</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Download a formatted document with headings, tables, and code blocks.</p>
+                </button>
+
+                <!-- Google Docs (Rich Copy + .doc) -->
+                <button type="button" data-export="gdocs" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-sky-500/10 border border-slate-800 hover:border-sky-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-sky-300">Google Docs</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">COPY + DOC</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Copies rich HTML for <span class="font-mono text-sky-300">docs.new</span> and downloads a compatible file.</p>
+                </button>
+
+                <!-- Excel (.xlsx) -->
+                <button type="button" data-export="xlsx" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-emerald-500/10 border border-slate-800 hover:border-emerald-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-emerald-300">Microsoft Excel</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">.XLSX</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Real workbook with chat log and auto-extracted Markdown tables.</p>
+                </button>
+
+                <!-- Google Sheets (.csv) -->
+                <button type="button" data-export="csv" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-green-500/10 border border-slate-800 hover:border-green-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-green-300">Google Sheets</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-green-500/15 text-green-300 border border-green-500/25">.CSV</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Clean CSV spreadsheet ready to import into Google Sheets or Numbers.</p>
+                </button>
+
+                <!-- PDF (.pdf via print dialog) -->
+                <button type="button" data-export="pdf" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-rose-500/10 border border-slate-800 hover:border-rose-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-rose-300">PDF Document</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">.PDF</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Opens a crisp, print-styled report view to save directly as PDF.</p>
+                </button>
+
+                <!-- Google Sites Embed (.html) -->
+                <button type="button" data-export="gsites" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-indigo-500/10 border border-slate-800 hover:border-indigo-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-indigo-300">Google Sites Embed</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">.HTML</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Standalone styled HTML snippet ready to embed in Google Sites.</p>
+                </button>
+
+                <!-- Markdown (.md) -->
+                <button type="button" data-export="md" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-cyan-500/10 border border-slate-800 hover:border-cyan-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-cyan-300">Markdown File</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">.MD</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Portable Markdown for Notion, GitHub, Obsidian, and documentation.</p>
+                </button>
+
+                <!-- Plain Text (.txt) -->
+                <button type="button" data-export="txt" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-slate-700/30 border border-slate-800 hover:border-slate-500/50 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-slate-200">Plain Text</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700/40 text-slate-300 border border-slate-600/40">.TXT</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Simple readable transcript compatible with any text editor.</p>
+                </button>
+
+                <!-- JSON Backup (.json) -->
+                <button type="button" data-export="json" class="export-action-card text-left p-4 rounded-xl bg-slate-900/80 hover:bg-amber-500/10 border border-slate-800 hover:border-amber-500/40 transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-sm font-semibold text-white group-hover:text-amber-300">JSON Backup</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/25">.JSON</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Structured data backup including timestamps and metadata.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CG AI - Intelligence & Export Studio
+         * 100% Standalone Smart AI Engine (No external AI APIs required)
+         */
+        const STORAGE_KEY = 'cg_ai_sessions_v2';
+
+        // Welcome prompt cards tailored for knowledge & exporting
+        const SUGGESTION_CARDS = [
+            {
+                category: 'Presentation',
+                title: 'AI in Education slide outline',
+                prompt: 'Create a structured presentation outline about AI in Education ready to export to PowerPoint.',
+                color: 'from-orange-500/15 to-amber-500/10 border-orange-500/25 hover:border-orange-400/50 text-orange-300'
+            },
+            {
+                category: 'Data & Excel',
+                title: 'Quarterly project budget table',
+                prompt: 'Generate a sample quarterly project budget table I can export to Excel or Google Sheets.',
+                color: 'from-emerald-500/15 to-teal-500/10 border-emerald-500/25 hover:border-emerald-400/50 text-emerald-300'
+            },
+            {
+                category: 'Coding',
+                title: 'JavaScript debounce function',
+                prompt: 'Write a clean JavaScript debounce function with a brief explanation and usage example.',
+                color: 'from-indigo-500/15 to-purple-500/10 border-indigo-500/25 hover:border-indigo-400/50 text-indigo-300'
+            },
+            {
+                category: 'Science',
+                title: 'How do black holes form?',
+                prompt: 'Explain how black holes form and what happens at the event horizon.',
+                color: 'from-cyan-500/15 to-blue-500/10 border-cyan-500/25 hover:border-cyan-400/50 text-cyan-300'
+            }
+        ];
+
+        // DOM references
+        const historySidebar = document.getElementById('historySidebar');
+        const mobileBackdrop = document.getElementById('mobileBackdrop');
+        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+        const closeSidebarMobileBtn = document.getElementById('closeSidebarMobileBtn');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const historySearchInput = document.getElementById('historySearchInput');
+        const historyList = document.getElementById('historyList');
+        const historyCount = document.getElementById('historyCount');
+        const clearAllHistoryBtn = document.getElementById('clearAllHistoryBtn');
+        const currentChatTitle = document.getElementById('currentChatTitle');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const copyChatBtn = document.getElementById('copyChatBtn');
+        const openExportModalBtn = document.getElementById('openExportModalBtn');
+        const exportModal = document.getElementById('exportModal');
+        const closeExportModalBtn = document.getElementById('closeExportModalBtn');
+        const exportScopeLabel = document.getElementById('exportScopeLabel');
+        const chatScrollArea = document.getElementById('chatScrollArea');
+        const chatContent = document.getElementById('chatContent');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const charCounter = document.getElementById('charCounter');
+        const toast = document.getElementById('toast');
+        const confirmModal = document.getElementById('confirmModal');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+
+        // App State
+        let sessions = [];
+        let activeSessionId = null;
+        let isProcessing = false;
+        let soundEnabled = false;
+        let audioCtx = null;
+        let exportTargetMessages = null; // null = full active chat
+        let exportTargetTitle = 'CG AI Export';
+
+        /**
+         * Subtle Web Audio API chimes
+         */
+        function playChime(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+                if (type === 'send') {
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+                } else {
+                    osc.frequency.setValueAtTime(640, now);
+                    osc.frequency.exponentialRampToValueAtTime(480, now + 0.12);
+                }
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } catch (_) {}
+        }
+
+        /**
+         * Toast Notification helper
+         */
+        let toastTimer = null;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2400);
+        }
+
+        /**
+         * Copy plain text to clipboard (iFrame safe)
+         */
+        function copyToClipboard(text, message = 'Copied to clipboard') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(message);
+            } catch (_) {
+                showToast('Unable to copy');
+            }
+        }
+
+        /**
+         * Relative timestamp formatter
+         */
+        function formatRelativeTime(ts) {
+            const diff = Math.floor((Date.now() - ts) / 1000);
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            return new Date(ts).toLocaleDateString([], { month: 'short', day: 'numeric' });
+        }
+
+        /**
+         * Escape HTML safely
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /**
+         * Render Markdown safely with headings, tables, lists, and code blocks
+         */
+        function formatMarkdown(text) {
+            const codeBlocks = [];
+            let safe = escapeHtml(text);
+
+            // Extract fenced code blocks
+            safe = safe.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+                const id = `code-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+                const label = lang || 'code';
+                const block = `
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span>${escapeHtml(label)}</span>
+                            <button type="button" class="copy-code-btn hover:text-cyan-300 transition-colors cursor-pointer" data-code-id="${id}">Copy</button>
+                        </div>
+                        <pre><code id="${id}">${code.trim()}</code></pre>
+                    </div>`;
+                codeBlocks.push(block);
+                return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
+            });
+
+            // Inline code, bold, italic
+            safe = safe.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+            safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+            const lines = safe.split('\n');
+            let html = '';
+            let inUl = false;
+            let inOl = false;
+            let tableLines = [];
+
+            const flushLists = () => {
+                if (inUl) { html += '</ul>'; inUl = false; }
+                if (inOl) { html += '</ol>'; inOl = false; }
+            };
+
+            const flushTable = () => {
+                if (tableLines.length === 0) return;
+                const rows = tableLines
+                    .filter(l => !/^\|[\s\-:|]+\|$/.test(l))
+                    .map(l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+                if (rows.length > 0) {
+                    html += '<table><thead><tr>' + rows[0].map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+                    rows.slice(1).forEach(r => {
+                        html += '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>';
+                    });
+                    html += '</tbody></table>';
+                }
+                tableLines = [];
+            };
+
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (/^\|.*\|$/.test(line)) {
+                    flushLists();
+                    tableLines.push(line);
+                    continue;
+                } else {
+                    flushTable();
+                }
+
+                if (/^__CODE_BLOCK_\d+__$/.test(line)) {
+                    flushLists();
+                    html += line;
+                } else if (/^###\s+/.test(line)) {
+                    flushLists();
+                    html += `<h3>${line.replace(/^###\s+/, '')}</h3>`;
+                } else if (/^##\s+/.test(line)) {
+                    flushLists();
+                    html += `<h2>${line.replace(/^##\s+/, '')}</h2>`;
+                } else if (/^#\s+/.test(line)) {
+                    flushLists();
+                    html += `<h1>${line.replace(/^#\s+/, '')}</h1>`;
+                } else if (/^[-*]\s+/.test(line)) {
+                    if (inOl) { html += '</ol>'; inOl = false; }
+                    if (!inUl) { html += '<ul>'; inUl = true; }
+                    html += `<li>${line.replace(/^[-*]\s+/, '')}</li>`;
+                } else if (/^\d+\.\s+/.test(line)) {
+                    if (inUl) { html += '</ul>'; inUl = false; }
+                    if (!inOl) { html += '<ol>'; inOl = true; }
+                    html += `<li>${line.replace(/^\d+\.\s+/, '')}</li>`;
+                } else if (line === '') {
+                    flushLists();
+                } else {
+                    flushLists();
+                    html += `<p>${line}</p>`;
+                }
+            }
+            flushLists();
+            flushTable();
+
+            codeBlocks.forEach((block, idx) => {
+                html = html.replace(`__CODE_BLOCK_${idx}__`, block);
+            });
+
+            return html;
+        }
+
+        /**
+         * Built-in Standalone Smart AI Engine
+         * Calmly refuses personal questions in a robotic machine persona without alert labels.
+         */
+        function generateSmartResponse(query) {
+            const q = query.trim();
+            const lower = q.toLowerCase();
+
+            // 1. Personal inquiry refusal (calm, natural robotic persona)
+            const personalPatterns = [
+                /\b(who are you|your name|your age|how old are you|where do you live|your location|your address)\b/,
+                /\b(your family|your parents|your girlfriend|your boyfriend|married|your feelings|do you feel|do you love)\b/,
+                /\b(your favorite|what do you like|your hobby|your secret|your religion|your politics|your personal)\b/,
+                /\b(my name|my age|where do i live|my phone|my address|my password|my email|my secret|my personal|about me)\b/
+            ];
+            if (personalPatterns.some(rx => rx.test(lower))) {
+                return `I am CG AI, an automated artificial intelligence system. I do not possess personal attributes, emotions, private data, or personal experiences, and I am programmed to decline inquiries involving personal information. Please submit a general knowledge, technical, creative, or analytical question instead.`;
+            }
+
+            // 2. Greetings
+            if (/^(hi|hello|hey|good morning|good afternoon|good evening|greetings)\b[!.\s]*$/.test(lower)) {
+                return `Greetings. **CG AI** is online and ready to assist.\n\nYou can ask me about:\n- **Presentations & Slide Outlines** (exportable to PowerPoint \`.pptx\`)\n- **Tables & Budgets** (exportable to Excel \`.xlsx\` and Google Sheets \`.csv\`)\n- **Coding, Science, Math & Writing** (exportable to Word \`.doc\`, Google Docs, PDF, and Markdown)\n\nHow may I assist you today?`;
+            }
+
+            // 3. Safe basic math expression evaluation
+            const mathMatch = lower.replace(/what is|calculate|solve|compute|=|\?/g, '').trim();
+            if (/^[\d\s+\-*/().^%]+$/.test(mathMatch) && /\d/.test(mathMatch) && /[+\-*/^%]/.test(mathMatch)) {
+                try {
+                    const sanitized = mathMatch.replace(/\^/g, '**');
+                    const result = Function(`"use strict"; return (${sanitized});`)();
+                    if (Number.isFinite(result)) {
+                        return `### Calculation Result\n\n- **Expression:** \`${mathMatch}\`\n- **Result:** **${result}**`;
+                    }
+                } catch (_) {}
+            }
+
+            // 4. Presentation / Slides request
+            if (/\b(presentation|slides|powerpoint|ppt|deck|outline)\b/.test(lower)) {
+                const topic = q.replace(/create|make|generate|write|a|an|structured|presentation|outline|slides|about|for|ready|to|export|powerpoint|ppt/gi, '').trim() || 'Artificial Intelligence in Modern Workflows';
+                return `## Slide 1: ${topic}\n- Subtitle: Structured overview prepared by CG AI\n- Objective: Key insights, data points, and actionable steps\n\n## Slide 2: Current Landscape\n- Rapid adoption of digital automation across industries\n- Growing demand for data-driven decision making\n- Shift toward collaborative, cloud-ready tools\n\n## Slide 3: Core Benefits\n- **Efficiency:** Reduces repetitive manual tasks significantly\n- **Accuracy:** Improves consistency across reports and workflows\n- **Scalability:** Adapts smoothly from small teams to enterprises\n\n## Slide 4: Implementation Roadmap\n1. Define clear goals and success metrics\n2. Pilot the solution with a focused group\n3. Gather feedback and optimize processes\n4. Roll out organization-wide with training\n\n## Slide 5: Summary & Next Steps\n- Prioritize high-impact use cases first\n- Measure outcomes quarterly and iterate\n- Click **Export → PowerPoint (.PPTX)** to download this deck directly.`;
+            }
+
+            // 5. Table / Excel / Budget / Spreadsheet request
+            if (/\b(table|excel|spreadsheet|budget|sheet|csv|schedule|comparison|quarterly)\b/.test(lower)) {
+                return `### Quarterly Project Budget & Allocation\n\n| Category | Q1 ($) | Q2 ($) | Q3 ($) | Q4 ($) | Total ($) |\n| --- | --- | --- | --- | --- | --- |\n| Research & Planning | 4,500 | 3,000 | 2,500 | 2,000 | 12,000 |\n| Development & Tools | 12,000 | 15,000 | 14,000 | 11,000 | 52,000 |\n| Design & Media | 3,500 | 4,000 | 3,500 | 3,000 | 14,000 |\n| Testing & QA | 2,000 | 3,500 | 4,500 | 4,000 | 14,000 |\n| Marketing & Launch | 1,500 | 3,000 | 6,000 | 7,500 | 18,000 |\n\n*Tip: Click **Export → Excel (.XLSX)** to automatically extract this table into its own worksheet, or **Google Sheets (.CSV)** for instant import.*`;
+            }
+
+            // 6. Coding / JavaScript / Python
+            if (/\b(debounce|javascript|js function|code|python|html|css|algorithm|programming)\b/.test(lower)) {
+                if (lower.includes('debounce')) {
+                    return `### JavaScript Debounce Function\n\nA **debounce** function delays execution until a specified time has passed since the last call—ideal for search inputs and window resize events.\n\n\`\`\`javascript\nfunction debounce(fn, delay = 300) {\n let timer;\n return function (...args) {\n clearTimeout(timer);\n timer = setTimeout(() => fn.apply(this, args), delay);\n };\n}\n\n// Usage example\nconst handleSearch = debounce((query) => {\n console.log('Searching for:', query);\n}, 300);\n\`\`\`\n\n- **Prevents excessive calls:** Only runs once the user stops typing.\n- **Preserves context:** Uses \`apply(this, args)\` so arguments and \`this\` remain intact.`;
+                }
+                if (lower.includes('python')) {
+                    return `### Clean Python Example\n\nHere is a concise, reusable Python function to summarize numeric data:\n\n\`\`\`python\ndef summarize_numbers(values):\n if not values:\n return {"count": 0, "sum": 0, "avg": 0}\n total = sum(values)\n return {\n "count": len(values),\n "sum": total,\n "avg": round(total / len(values), 2)\n }\n\nprint(summarize_numbers([12, 18, 25, 40]))\n\`\`\``;
+                }
+                return `### Structured Code Template\n\nHere is a clean, modular starter pattern you can adapt:\n\n\`\`\`javascript\n// Modular processor with error handling\nfunction processTask(input) {\n try {\n if (!input) throw new Error('Input is required');\n return { status: 'ok', result: String(input).trim() };\n } catch (err) {\n return { status: 'error', message: err.message };\n }\n}\n\`\`\`\n\nAsk for a specific language (JavaScript, Python, HTML, CSS, SQL) or algorithm for a tailored implementation.`;
+            }
+
+            // 7. Science: Black holes
+            if (lower.includes('black hole')) {
+                return `### How Black Holes Form\n\nBlack holes form when **massive stars** (typically more than 20 times the mass of our Sun) exhaust their nuclear fuel and collapse under their own gravity.\n\n1. **Fuel Depletion:** Fusion in the core stops, removing the outward pressure balancing gravity.\n2. **Supernova Collapse:** The outer layers blast outward in a supernova while the core implodes.\n3. **Singularity:** Matter compresses into an ultra-dense region where spacetime curves infinitely.\n4. **Event Horizon:** Around the core forms a boundary from which even light cannot escape once crossed.\n\n*Fun fact:* Time appears to slow down near the event horizon due to extreme **gravitational time dilation**.`;
+            }
+
+            // 8. Science: Sky blue
+            if (lower.includes('sky') && lower.includes('blue')) {
+                return `### Why the Sky Appears Blue\n\nThis phenomenon is caused by **Rayleigh scattering**:\n\n- Sunlight contains all visible colors (wavelengths).\n- Earth's atmosphere scatters **shorter wavelengths (blue and violet)** much more strongly than longer wavelengths (red and orange).\n- Because our eyes are more sensitive to blue than violet, the daytime sky appears bright blue.\n- At **sunset**, sunlight travels through more atmosphere, scattering away the blue light and leaving the warmer **reds and oranges**.`;
+            }
+
+            // 9. Creative writing
+            if (/\b(story|poem|paragraph|sci-fi|creative|write about|essay)\b/.test(lower)) {
+                return `### The Orbital Library\n\nDrifting three hundred miles above the blue curve of Earth, the **Alexandria-IX Orbital Library** turned in silent equilibrium, its glass vaults catching the silver glare of sunrise every ninety minutes. Within its zero-gravity stacks floated five million preserved volumes, bound in carbon-weave to survive the centuries. When Archivist Lin activated the morning lantern sweep, a single forgotten brass key drifted slowly out of the astronomy wing—bearing coordinates to a sector that did not exist on any star chart.`;
+            }
+
+            // 10. General structured fallback
+            return `### Overview: ${q.length > 60 ? q.slice(0, 60) + '…' : q}\n\nHere is a clear, structured summary generated by **CG AI**:\n\n- **Core Concept:** Break the topic into clear objectives, key definitions, and practical outcomes.\n- **Key Considerations:** Evaluate accuracy, efficiency, and real-world constraints before taking action.\n- **Recommended Next Steps:**\n 1. Ask me to turn this topic into a **PowerPoint slide outline**.\n 2. Ask me to create a **table or budget** for **Excel / Google Sheets**.\n 3. Click **Export** in the top bar to save this response as \`.pptx\`, \`.doc\`, \`.xlsx\`, \`.csv\`, \`.pdf\`, \`.html\`, or \`.md\`.`;
+        }
+
+        /**
+         * Session Storage Helpers
+         */
+        function loadSessions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                sessions = Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                sessions = [];
+            }
+        }
+
+        function saveSessions() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+            } catch (_) {}
+        }
+
+        function getActiveSession() {
+            return sessions.find(s => s.id === activeSessionId) || null;
+        }
+
+        function createNewSession() {
+            const newSession = {
+                id: 'cg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                title: 'New Conversation',
+                updatedAt: Date.now(),
+                messages: []
+            };
+            sessions.unshift(newSession);
+            activeSessionId = newSession.id;
+            saveSessions();
+            renderSidebar();
+            renderActiveChat();
+            closeMobileSidebar();
+            userInput.focus();
+        }
+
+        function deleteSession(id, e) {
+            if (e) e.stopPropagation();
+            sessions = sessions.filter(s => s.id !== id);
+            if (activeSessionId === id) {
+                if (sessions.length > 0) {
+                    activeSessionId = sessions[0].id;
+                } else {
+                    createNewSession();
+                    return;
+                }
+            }
+            saveSessions();
+            renderSidebar();
+            renderActiveChat();
+            showToast('Chat deleted');
+        }
+
+        /**
+         * Render History Sidebar with Search Filter
+         */
+        function renderSidebar() {
+            const query = (historySearchInput.value || '').trim().toLowerCase();
+            const filtered = query
+                ? sessions.filter(s =>
+                    s.title.toLowerCase().includes(query) ||
+                    s.messages.some(m => m.text.toLowerCase().includes(query))
+                )
+                : sessions;
+
+            historyCount.textContent = filtered.length;
+            historyList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                historyList.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-500">${query ? 'No matching chats' : 'No conversations yet'}</div>`;
+                return;
+            }
+
+            filtered.forEach(session => {
+                const isActive = session.id === activeSessionId;
+                const item = document.createElement('div');
+                item.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-all border ${
+                    isActive
+                        ? 'bg-cyan-500/12 border-cyan-500/30 text-white shadow-sm'
+                        : 'bg-transparent border-transparent hover:bg-slate-800/60 hover:border-slate-700/60 text-slate-300'
+                }`;
+
+                item.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-medium truncate">${escapeHtml(session.title)}</div>
+                        <div class="text-[10px] font-mono text-slate-500 mt-0.5">${formatRelativeTime(session.updatedAt)}</div>
+                    </div>
+                    <button type="button" class="delete-session-btn opacity-0 group-hover:opacity-100 p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition-all cursor-pointer shrink-0" title="Delete chat" aria-label="Delete chat">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                `;
+
+                item.addEventListener('click', () => {
+                    if (isProcessing) return;
+                    activeSessionId = session.id;
+                    renderSidebar();
+                    renderActiveChat();
+                    closeMobileSidebar();
+                });
+
+                item.querySelector('.delete-session-btn').addEventListener('click', (e) => {
+                    deleteSession(session.id, e);
+                });
+
+                historyList.appendChild(item);
+            });
+        }
+
+        /**
+         * Render Active Chat Messages or Welcome Screen
+         */
+        function renderActiveChat() {
+            const session = getActiveSession();
+            currentChatTitle.textContent = session ? session.title : 'New Conversation';
+            chatContent.innerHTML = '';
+
+            if (!session || session.messages.length === 0) {
+                const welcome = document.createElement('div');
+                welcome.className = 'py-8 sm:py-14 flex flex-col items-center text-center space-y-8 animate-fade-in-up';
+                welcome.innerHTML = `
+                    <div class="space-y-3 max-w-xl">
+                        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/35 flex items-center justify-center shadow-lg shadow-cyan-500/15">
+                            <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="2" y="2" width="32" height="32" rx="8" stroke="rgba(103,232,249,0.45)" stroke-width="1.5"/>
+                                <text x="18" y="23.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" fill="#67e8f9" letter-spacing="-0.5">CG</text>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400">CG AI</span></h2>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Your standalone intelligence & export studio. Generate outlines, tables, code, and answers—then export directly to PowerPoint, Word, Google Docs, Excel, Google Sheets, PDF, or Google Sites.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
+                        ${SUGGESTION_CARDS.map((card, i) => `
+                            <button type="button" data-card-index="${i}" class="suggestion-card p-4 rounded-2xl bg-gradient-to-br ${card.color} border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer group">
+                                <div class="text-[10px] font-mono uppercase tracking-wider opacity-80 mb-1">${escapeHtml(card.category)}</div>
+                                <div class="text-sm font-semibold text-white group-hover:text-cyan-100">${escapeHtml(card.title)}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                chatContent.appendChild(welcome);
+
+                welcome.querySelectorAll('.suggestion-card').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-card-index'));
+                        sendMessage(SUGGESTION_CARDS[idx].prompt);
+                    });
+                });
+                return;
+            }
+
+            session.messages.forEach((msg, index) => {
+                const isUser = msg.role === 'user';
+                const row = document.createElement('div');
+                row.className = `group flex items-start gap-3 animate-fade-in-up ${isUser ? 'justify-end' : 'justify-start'}`;
+
+                const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                if (isUser) {
+                    row.innerHTML = `
+                        <div class="max-w-[85%] sm:max-w-[75%] flex flex-col items-end">
+                            <div class="px-4 py-3 rounded-2xl rounded-tr-sm bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-slate-100 text-sm leading-relaxed whitespace-pre-wrap shadow-sm">${escapeHtml(msg.text)}</div>
+                            <span class="text-[10px] font-mono text-slate-500 mt-1 mr-1">${timeStr}</span>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center shrink-0 text-slate-300 font-mono text-[10px] font-semibold">
+                            YOU
+                        </div>
+                    `;
+                } else {
+                    const isLastModel = index === session.messages.length - 1;
+                    row.innerHTML = `
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0 text-cyan-300 font-mono text-[10px] font-bold">
+                            CG
+                        </div>
+                        <div class="max-w-[88%] sm:max-w-[80%] min-w-0 flex flex-col items-start">
+                            <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-slate-900/85 border border-slate-700/60 text-slate-200 text-sm leading-relaxed ai-markdown shadow-sm w-full overflow-x-auto">${formatMarkdown(msg.text)}</div>
+                            <div class="flex items-center gap-2 mt-1.5 ml-1">
+                                <span class="text-[10px] font-mono text-slate-500">${timeStr}</span>
+                                <div class="flex items-center gap-1 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                    <button type="button" class="copy-msg-btn p-1 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition-colors cursor-pointer" title="Copy response">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                    </button>
+                                    <button type="button" class="export-msg-btn p-1 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition-colors cursor-pointer" title="Export this message">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                    </button>
+                                    <button type="button" class="thumb-up-btn p-1 rounded-md ${msg.feedback === 'up' ? 'text-emerald-400' : 'text-slate-400 hover:text-emerald-400'} hover:bg-slate-800 transition-colors cursor-pointer" title="Helpful">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                                    </button>
+                                    <button type="button" class="thumb-down-btn p-1 rounded-md ${msg.feedback === 'down' ? 'text-rose-400' : 'text-slate-400 hover:text-rose-400'} hover:bg-slate-800 transition-colors cursor-pointer" title="Not helpful">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+                                    </button>
+                                    ${isLastModel ? `
+                                        <button type="button" class="regen-btn p-1 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition-colors cursor-pointer" title="Regenerate response">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    row.querySelector('.copy-msg-btn').addEventListener('click', () => copyToClipboard(msg.text, 'Response copied'));
+                    row.querySelector('.export-msg-btn').addEventListener('click', () => openExportModal([msg], 'Single CG AI Response'));
+                    row.querySelector('.thumb-up-btn').addEventListener('click', () => {
+                        msg.feedback = msg.feedback === 'up' ? null : 'up';
+                        saveSessions();
+                        renderActiveChat();
+                    });
+                    row.querySelector('.thumb-down-btn').addEventListener('click', () => {
+                        msg.feedback = msg.feedback === 'down' ? null : 'down';
+                        saveSessions();
+                        renderActiveChat();
+                    });
+                    const regenBtn = row.querySelector('.regen-btn');
+                    if (regenBtn) regenBtn.addEventListener('click', regenerateLastResponse);
+
+                    row.querySelectorAll('.copy-code-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const codeEl = document.getElementById(btn.getAttribute('data-code-id'));
+                            if (codeEl) copyToClipboard(codeEl.textContent, 'Code copied');
+                        });
+                    });
+                }
+
+                chatContent.appendChild(row);
+            });
+
+            chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+        }
+
+        /**
+         * Send a message using CG AI's Smart AI Engine
+         */
+        async function sendMessage(textOverride) {
+            if (isProcessing) return;
+            const query = (typeof textOverride === 'string' ? textOverride : userInput.value).trim();
+            if (!query) return;
+
+            let session = getActiveSession();
+            if (!session) {
+                createNewSession();
+                session = getActiveSession();
+            }
+
+            if (session.messages.length === 0) {
+                session.title = query.length > 36 ? query.slice(0, 36).trim() + '…' : query;
+            }
+
+            session.messages.push({
+                role: 'user',
+                text: query,
+                timestamp: Date.now()
+            });
+            session.updatedAt = Date.now();
+            saveSessions();
+
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            charCounter.textContent = '0 / 4000';
+
+            playChime('send');
+            renderSidebar();
+            renderActiveChat();
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            typingIndicator.classList.remove('hidden');
+            chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+
+            await new Promise(r => setTimeout(r, 420));
+
+            const reply = generateSmartResponse(query);
+            session.messages.push({
+                role: 'model',
+                text: reply,
+                timestamp: Date.now(),
+                feedback: null
+            });
+            session.updatedAt = Date.now();
+            playChime('receive');
+
+            isProcessing = false;
+            sendBtn.disabled = false;
+            typingIndicator.classList.add('hidden');
+            saveSessions();
+            renderSidebar();
+            renderActiveChat();
+            userInput.focus();
+        }
+
+        /**
+         * Regenerate the last AI response
+         */
+        async function regenerateLastResponse() {
+            if (isProcessing) return;
+            const session = getActiveSession();
+            if (!session || session.messages.length < 2) return;
+
+            if (session.messages[session.messages.length - 1].role === 'model') {
+                session.messages.pop();
+            }
+            const lastUserMsg = [...session.messages].reverse().find(m => m.role === 'user');
+            if (!lastUserMsg) return;
+
+            saveSessions();
+            renderActiveChat();
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            typingIndicator.classList.remove('hidden');
+            chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+
+            await new Promise(r => setTimeout(r, 380));
+
+            session.messages.push({
+                role: 'model',
+                text: generateSmartResponse(lastUserMsg.text),
+                timestamp: Date.now(),
+                feedback: null
+            });
+            session.updatedAt = Date.now();
+            playChime('receive');
+
+            isProcessing = false;
+            sendBtn.disabled = false;
+            typingIndicator.classList.add('hidden');
+            saveSessions();
+            renderSidebar();
+            renderActiveChat();
+        }
+
+        /**
+         * UNIVERSAL EXPORT & DOWNLOAD ENGINE
+         */
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function safeFilename(title) {
+            return (title || 'cg-ai-export').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cg-ai-export';
+        }
+
+        function extractMarkdownTables(text) {
+            const tables = [];
+            const lines = text.split('\n');
+            let current = [];
+            for (const raw of lines) {
+                const line = raw.trim();
+                if (/^\|.*\|$/.test(line)) {
+                    current.push(line);
+                } else if (current.length > 0) {
+                    tables.push(current);
+                    current = [];
+                }
+            }
+            if (current.length > 0) tables.push(current);
+            return tables.map(t =>
+                t.filter(l => !/^\|[\s\-:|]+\|$/.test(l))
+                 .map(l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
+            ).filter(rows => rows.length > 0);
+        }
+
+        function buildHtmlDocument(messages, title, forEmbed = false) {
+            const bodyRows = messages.map(m => `
+                <div style="margin-bottom:18px;padding:14px 16px;border-radius:10px;background:${m.role === 'user' ? '#eef6ff' : '#f8fafc'};border:1px solid #cbd5e1;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:${m.role === 'user' ? '#0284c7' : '#0f172a'};margin-bottom:6px;">
+                        ${m.role === 'user' ? 'User' : 'CG AI'} • ${new Date(m.timestamp).toLocaleString()}
+                    </div>
+                    <div style="font-size:14px;line-height:1.6;color:#1e293b;">${formatMarkdown(m.text)}</div>
+                </div>
+            `).join('');
+
+            if (forEmbed) {
+                return `<div style="font-family:Inter,Arial,sans-serif;max-width:860px;margin:0 auto;padding:20px;background:#ffffff;color:#0f172a;border-radius:12px;border:1px solid #e2e8f0;">
+                    <h2 style="margin:0 0 14px;color:#0284c7;">${escapeHtml(title)}</h2>
+                    ${bodyRows}
+                    <div style="font-size:11px;color:#64748b;margin-top:12px;text-align:right;">Exported from CG AI Studio</div>
+                </div>`;
+            }
+
+            return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(title)}</title>
+<style>
+  body { font-family: Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.55; }
+  h1 { color: #0284c7; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+  th { background: #e0f2fe; color: #0c4a6e; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; }
+  code { font-family: monospace; }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(title)}</h1>
+  <p style="font-size:12px;color:#64748b;">Generated by CG AI • ${new Date().toLocaleString()}</p>
+  ${bodyRows}
+</body>
+</html>`;
+        }
+
+        function openExportModal(customMessages = null, scopeTitle = null) {
+            const session = getActiveSession();
+            const msgs = customMessages || (session ? session.messages : []);
+            if (!msgs || msgs.length === 0) {
+                showToast('Send a message first to export');
+                return;
+            }
+            exportTargetMessages = msgs;
+            exportTargetTitle = scopeTitle || (session ? session.title : 'CG AI Export');
+            exportScopeLabel.textContent = `Exporting: ${exportTargetTitle} (${msgs.length} message${msgs.length > 1 ? 's' : ''})`;
+            exportModal.classList.remove('hidden');
+            exportModal.classList.add('flex');
+        }
+
+        function closeExportModal() {
+            exportModal.classList.add('hidden');
+            exportModal.classList.remove('flex');
+        }
+
+        function handleExport(type) {
+            const msgs = exportTargetMessages;
+            const title = exportTargetTitle;
+            const base = safeFilename(title);
+            if (!msgs || msgs.length === 0) return;
+
+            if (type === 'pptx') {
+                if (typeof PptxGenJS === 'undefined') {
+                    showToast('PowerPoint library still loading');
+                    return;
+                }
+                const pptx = new PptxGenJS();
+                pptx.layout = 'LAYOUT_16x9';
+                pptx.title = title;
+
+                // Cover Slide
+                const cover = pptx.addSlide();
+                cover.background = { color: '070B14' };
+                cover.addText('CG AI', { x: 0.7, y: 1.5, w: 8.6, h: 0.6, fontSize: 16, bold: true, color: '22D3EE', fontFace: 'Courier New' });
+                cover.addText(title, { x: 0.7, y: 2.2, w: 8.6, h: 1.5, fontSize: 34, bold: true, color: 'F8FAFC' });
+                cover.addText(`Generated ${new Date().toLocaleDateString()} • Export Studio`, { x: 0.7, y: 4.0, w: 8.6, h: 0.5, fontSize: 13, color: '94A3B8' });
+
+                msgs.forEach((m, idx) => {
+                    const slide = pptx.addSlide();
+                    slide.background = { color: '0C1220' };
+                    const heading = m.role === 'user' ? `Prompt ${idx + 1}` : `CG AI Response ${idx + 1}`;
+                    slide.addText(heading, { x: 0.6, y: 0.4, w: 8.8, h: 0.5, fontSize: 18, bold: true, color: '22D3EE' });
+                    const cleanBody = m.text.replace(/```[\s\S]*?```/g, '[Code Block]').replace(/[#*`]/g, '').slice(0, 1400);
+                    slide.addText(cleanBody, { x: 0.6, y: 1.05, w: 8.8, h: 4.1, fontSize: 13, color: 'E2E8F0', valign: 'top' });
+                });
+
+                pptx.writeFile({ fileName: `${base}.pptx` });
+                showToast('Downloaded PowerPoint (.pptx)');
+            } else if (type === 'doc') {
+                const html = buildHtmlDocument(msgs, title, false);
+                triggerDownload(new Blob(['\ufeff', html], { type: 'application/msword' }), `${base}.doc`);
+                showToast('Downloaded Word (.doc)');
+            } else if (type === 'gdocs') {
+                const richHtml = buildHtmlDocument(msgs, title, true);
+                try {
+                    const item = new ClipboardItem({
+                        'text/html': new Blob([richHtml], { type: 'text/html' }),
+                        'text/plain': new Blob([msgs.map(m => `${m.role === 'user' ? 'User' : 'CG AI'}: ${m.text}`).join('\n\n')], { type: 'text/plain' })
+                    });
+                    navigator.clipboard.write([item]).catch(() => {});
+                } catch (_) {
+                    copyToClipboard(msgs.map(m => `${m.role === 'user' ? 'User' : 'CG AI'}: ${m.text}`).join('\n\n'), 'Copied for Google Docs');
+                }
+                const docHtml = buildHtmlDocument(msgs, title, false);
+                triggerDownload(new Blob(['\ufeff', docHtml], { type: 'application/msword' }), `${base}-google-docs.doc`);
+                showToast('Copied for docs.new & downloaded .doc');
+            } else if (type === 'xlsx') {
+                if (typeof XLSX === 'undefined') {
+                    showToast('Excel library still loading');
+                    return;
+                }
+                const wb = XLSX.utils.book_new();
+                const logRows = [['Index', 'Role', 'Timestamp', 'Message']];
+                msgs.forEach((m, i) => {
+                    logRows.push([i + 1, m.role === 'user' ? 'User' : 'CG AI', new Date(m.timestamp).toLocaleString(), m.text]);
+                });
+                const wsLog = XLSX.utils.aoa_to_sheet(logRows);
+                XLSX.utils.book_append_sheet(wb, wsLog, 'Chat Log');
+
+                let tableIdx = 1;
+                msgs.forEach(m => {
+                    const tables = extractMarkdownTables(m.text);
+                    tables.forEach(rows => {
+                        const ws = XLSX.utils.aoa_to_sheet(rows);
+                        XLSX.utils.book_append_sheet(wb, ws, `Table_${tableIdx++}`.slice(0, 31));
+                    });
+                });
+                XLSX.writeFile(wb, `${base}.xlsx`);
+                showToast('Downloaded Excel (.xlsx)');
+            } else if (type === 'csv') {
+                const escapeCsv = (v) => `"${String(v).replace(/"/g, '""')}"`;
+                const rows = [['Index', 'Role', 'Timestamp', 'Message']];
+                msgs.forEach((m, i) => {
+                    rows.push([i + 1, m.role === 'user' ? 'User' : 'CG AI', new Date(m.timestamp).toLocaleString(), m.text]);
+                });
+                const csv = rows.map(r => r.map(escapeCsv).join(',')).join('\n');
+                triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${base}-sheets.csv`);
+                showToast('Downloaded Google Sheets (.csv)');
+            } else if (type === 'pdf') {
+                const html = buildHtmlDocument(msgs, title, false);
+                const win = window.open('', '_blank');
+                if (win) {
+                    win.document.write(html);
+                    win.document.close();
+                    win.focus();
+                    setTimeout(() => win.print(), 300);
+                    showToast('Opened print view for PDF');
+                } else {
+                    showToast('Allow pop-ups to save as PDF');
+                }
+            } else if (type === 'gsites') {
+                const embed = buildHtmlDocument(msgs, title, true);
+                triggerDownload(new Blob([embed], { type: 'text/html;charset=utf-8;' }), `${base}-google-sites.html`);
+                showToast('Downloaded Google Sites embed (.html)');
+            } else if (type === 'md') {
+                const md = `# ${title}\n\n` + msgs.map(m => `### ${m.role === 'user' ? 'User' : 'CG AI'}\n\n${m.text}`).join('\n\n---\n\n');
+                triggerDownload(new Blob([md], { type: 'text/markdown;charset=utf-8;' }), `${base}.md`);
+                showToast('Downloaded Markdown (.md)');
+            } else if (type === 'txt') {
+                const txt = `${title}\n${'='.repeat(title.length)}\n\n` + msgs.map(m => `[${m.role === 'user' ? 'User' : 'CG AI'}]\n${m.text}`).join('\n\n');
+                triggerDownload(new Blob([txt], { type: 'text/plain;charset=utf-8;' }), `${base}.txt`);
+                showToast('Downloaded Plain Text (.txt)');
+            } else if (type === 'json') {
+                const payload = { title, exportedAt: new Date().toISOString(), messages: msgs };
+                triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `${base}.json`);
+                showToast('Downloaded JSON backup (.json)');
+            }
+
+            closeExportModal();
+        }
+
+        /**
+         * Sidebar Toggle
+         */
+        function closeMobileSidebar() {
+            historySidebar.classList.add('-translate-x-full');
+            mobileBackdrop.classList.add('hidden');
+        }
+
+        toggleSidebarBtn.addEventListener('click', () => {
+            if (window.innerWidth < 768) {
+                const isClosed = historySidebar.classList.contains('-translate-x-full');
+                if (isClosed) {
+                    historySidebar.classList.remove('-translate-x-full');
+                    mobileBackdrop.classList.remove('hidden');
+                } else {
+                    closeMobileSidebar();
+                }
+            } else {
+                historySidebar.classList.toggle('md:hidden');
+            }
+        });
+
+        closeSidebarMobileBtn.addEventListener('click', closeMobileSidebar);
+        mobileBackdrop.addEventListener('click', closeMobileSidebar);
+        historySearchInput.addEventListener('input', renderSidebar);
+
+        newChatBtn.addEventListener('click', () => {
+            if (!isProcessing) createNewSession();
+        });
+
+        clearAllHistoryBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+        cancelClearBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+        confirmClearBtn.addEventListener('click', () => {
+            sessions = [];
+            activeSessionId = null;
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            createNewSession();
+            showToast('History cleared');
+        });
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundOffIcon.classList.toggle('hidden', soundEnabled);
+            soundOnIcon.classList.toggle('hidden', !soundEnabled);
+            showToast(soundEnabled ? 'UI chimes enabled' : 'UI chimes muted');
+            if (soundEnabled) playChime('send');
+        });
+
+        copyChatBtn.addEventListener('click', () => {
+            const session = getActiveSession();
+            if (!session || session.messages.length === 0) {
+                showToast('Nothing to copy yet');
+                return;
+            }
+            const transcript = session.messages
+                .map(m => `${m.role === 'user' ? 'User' : 'CG AI'}: ${m.text}`)
+                .join('\n\n');
+            copyToClipboard(transcript, 'Conversation copied');
+        });
+
+        openExportModalBtn.addEventListener('click', () => openExportModal());
+        closeExportModalBtn.addEventListener('click', closeExportModal);
+        exportModal.addEventListener('click', (e) => {
+            if (e.target === exportModal) closeExportModal();
+        });
+        document.querySelectorAll('.export-action-card').forEach(btn => {
+            btn.addEventListener('click', () => handleExport(btn.getAttribute('data-export')));
+        });
+
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = Math.min(userInput.scrollHeight, 160) + 'px';
+            charCounter.textContent = `${userInput.value.length} / 4000`;
+        });
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendMessage();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSessions();
+            if (sessions.length === 0) {
+                createNewSession();
+            } else {
+                activeSessionId = sessions[0].id;
+                renderSidebar();
+                renderActiveChat();
+            }
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>
+```
